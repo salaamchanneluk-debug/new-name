@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="ar">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>99 Names of Allah - Cinematic 3D Space</title>
+    <style>
+        body { margin: 0; overflow: hidden; background-color: #000; font-family: sans-serif; }
+        canvas { display: block; }
+        #loading { position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); color: gold; font-size: 20px; }
+    </style>
+</head>
+<body>
+    <div id="loading">Loading Cinematic Space...</div>
+    
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/gsap.min.js"></script>
+    
+    <script>
+        document.getElementById('loading').style.display = 'none';
+
+        // 1. Scene Setup
+        const scene = new THREE.Scene();
+        scene.fog = new THREE.FogExp2(0x1a0033, 0.0015); // Deep purple fog
+
+        // Initial Camera Position
+        const camera = new THREE.PerspectiveCamera(75, window.innerWidth / window.innerHeight, 0.1, 2000);
+        camera.position.set(0, 0, 800);
+
+        const renderer = new THREE.WebGLRenderer({ antialias: true });
+        renderer.setSize(window.innerWidth, window.innerHeight);
+        document.body.appendChild(renderer.domElement);
+
+        // 2. Camera Controls
+        const controls = new THREE.OrbitControls(camera, renderer.domElement);
+        controls.enableDamping = true;
+        controls.dampingFactor = 0.05;
+        // Auto-rotate disabled because GSAP will control the camera now
+        controls.autoRotate = false; 
+
+        // 3. Create Twinkling Stars Background
+        const starGeometry = new THREE.BufferGeometry();
+        const starMaterial = new THREE.PointsMaterial({color: 0xffe699, size: 2, transparent: true, opacity: 0.8});
+        const starVertices = [];
+        for(let i=0; i<4000; i++) {
+            const x = (Math.random() - 0.5) * 2000;
+            const y = (Math.random() - 0.5) * 2000;
+            const z = (Math.random() - 0.5) * 2000;
+            starVertices.push(x, y, z);
+        }
+        starGeometry.setAttribute('position', new THREE.Float32BufferAttribute(starVertices, 3));
+        const stars = new THREE.Points(starGeometry, starMaterial);
+        scene.add(stars);
+
+        // 4. Function to Draw Arabic Text with Gold Glow
+        function createTextSprite(text) {
+            const canvas = document.createElement('canvas');
+            const context = canvas.getContext('2d');
+            canvas.width = 512;
+            canvas.height = 256;
+
+            context.font = "bold 70px Arial, sans-serif";
+            context.textAlign = "center";
+            context.textBaseline = "middle";
+            
+            context.shadowColor = "rgba(255, 215, 0, 1)";
+            context.shadowBlur = 25;
+            context.fillStyle = "#FFD700"; 
+            
+            context.fillText(text, canvas.width / 2, canvas.height / 2);
+
+            const texture = new THREE.CanvasTexture(canvas);
+            const spriteMaterial = new THREE.SpriteMaterial({ map: texture, transparent: true });
+            const sprite = new THREE.Sprite(spriteMaterial);
+            sprite.scale.set(150, 75, 1);
+            return sprite;
+        }
+
+        // 5. The 99 Names Array
+        const names = [
+            "الله", "الرَّحْمَنُ", "الرَّحِيمُ", "الْمَلِكُ", "الْقُدُّوسُ", "السَّلَامُ", "الْمُؤْمِنُ", "الْمُهَيْمِنُ", 
+            "الْعَزِيزُ", "الْجَبَّارُ", "الْمُتَكَبِّرُ", "الْخَالِقُ", "الْبَارِئُ", "الْمُصَوِّرُ", "الْغَفَّارُ", "الْقَهَّارُ", 
+            "الْوَهَّابُ", "الرَّزَّاقُ", "الْفَتَّاحُ", "الْعَلِيمُ", "الْقَابِضُ", "الْبَاسِطُ", "الْخَافِضُ", "الرَّافِعُ", 
+            "الْمُعِزُّ", "الْمُذِلُّ", "السَّمِيعُ", "الْبَصِيرُ", "الْحَكَمُ", "الْعَدْلُ", "اللَّطِيفُ", "الْخَبِيرُ", 
+            "الْحَلِيمُ", "الْعَظِيمُ", "الْغَفُورُ", "الشَّكُورُ", "الْعَلِيُّ", "الْكَبِيرُ", "الْحَفِيظُ", "الْمُقِيتُ", 
+            "الْحَسِيبُ", "الْجَلِيلُ", "الْكَرِيمُ", "الرَّقِيبُ", "الْمُجِيبُ", "الْوَاسِعُ", "الْحَكِيمُ", "الْوَدُودُ", 
+            "الْمَجِيدُ", "الْبَاعِثُ", "الشَّهِيدُ", "الْحَقُّ", "الْوَكِيلُ", "الْقَوِيُّ", "الْمَتِينُ", "الْوَلِيُّ", 
+            "الْحَمِيدُ", "الْمُحْصِي", "الْمُبْدِئُ", "الْمُعِيدُ", "الْمُحْيِي", "الْمُمِيتُ", "الْحَيُّ", "الْقَيُّومُ", 
+            "الْوَاجِدُ", "الْمَاجِدُ", "الْوَاحِدُ", "الْأَحَد", "الصَّمَدُ", "الْقَادِرُ", "الْمُقْتَدِرُ", "الْمُقَدِّمُ", 
+            "الْمُؤَخِّرُ", "الْأَوَّلُ", "الْآخِرُ", "الظَّاهِرُ", "الْبَاطِنُ", "الْوَالِي", "الْمُتَعَالِي", "الْبَرُّ", 
+            "التَّوَّابُ", "الْمُنْتَقِمُ", "الْعَفُوُّ", "الرَّءُوفُ", "مَالِكُ الْمُلْكِ", "ذُو الْجَلَالِ وَالْإِكْرَامِ", 
+            "الْمُقْسِطُ", "الْجَامِعُ", "الْغَنِيُّ", "الْمُغْنِي", "الْمَانِعُ", "الضَّارُّ", "النَّافِعُ", "النُّورُ", 
+            "الْهَادِي", "الْبَدِيعُ", "الْبَاقِي", "الْوَارِثُ", "الرَّشِيدُ", "الصَّبُورُ"
+        ];
+
+        // 6. Add Names Randomly
+        names.forEach(name => {
+            const sprite = createTextSprite(name);
+            sprite.position.x = (Math.random() - 0.5) * 1200;
+            sprite.position.y = (Math.random() - 0.5) * 1200;
+            sprite.position.z = (Math.random() - 0.5) * 1200;
+            scene.add(sprite);
+        });
+
+        // ==========================================
+        // 7. GSAP KEYFRAME ANIMATIONS (Cinematic Fly-Through)
+        // ==========================================
+        const tl = gsap.timeline({ repeat: -1, yoyo: true }); // Loops infinitely
+
+        // Keyframe 1: Fly deeper into the names, panning right
+        tl.to(camera.position, { x: 400, y: 150, z: 200, duration: 12, ease: "power1.inOut" }, "+=1")
+          .to(controls.target, { x: 100, y: 50, z: 0, duration: 12, ease: "power1.inOut" }, "-=12");
+
+        // Keyframe 2: Dive through the middle to the other side
+        tl.to(camera.position, { x: -300, y: -200, z: -100, duration: 15, ease: "power1.inOut" })
+          .to(controls.target, { x: -50, y: -50, z: 50, duration: 15, ease: "power1.inOut" }, "-=15");
+
+        // Keyframe 3: Pull back up to a grand view
+        tl.to(camera.position, { x: 0, y: 300, z: 600, duration: 14, ease: "power2.inOut" })
+          .to(controls.target, { x: 0, y: 0, z: 0, duration: 14, ease: "power2.inOut" }, "-=14");
+
+        // Handle Screen Resize
+        window.addEventListener('resize', onWindowResize, false);
+        function onWindowResize() {
+            camera.aspect = window.innerWidth / window.innerHeight;
+            camera.updateProjectionMatrix();
+            renderer.setSize(window.innerWidth, window.innerHeight);
+        }
+
+        // 8. Animation Loop
+        function animate() {
+            requestAnimationFrame(animate);
+            controls.update(); // Important for smooth camera movement
+            renderer.render(scene, camera);
+        }
+        animate();
+    </script>
+</body>
+</html>
